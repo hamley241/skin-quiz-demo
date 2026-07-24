@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian — find your routine</title>
+<style>
+  :root{
+    --ground:#F6F4F0; --surface:#FFFFFF; --surface-2:#FBFAF7;
+    --ink:#1B2A27; --ink-soft:#586662; --ink-faint:#8A948F;
+    --line:#E4E0D8; --line-strong:#D4CFC5;
+    --accent:#1F6F5C; --accent-ink:#12503F; --accent-wash:#E7F0EC;
+    --gold:#9C6B22; --gold-wash:#F4EDDF;
+    --shadow:0 1px 2px rgba(27,42,39,.05),0 10px 34px rgba(27,42,39,.07);
+    --serif:"Iowan Old Style","Palatino Linotype",Georgia,"Times New Roman",serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:"SF Mono",ui-monospace,"Cascadia Code",Menlo,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#121917; --surface:#1A2320; --surface-2:#16201D;
+      --ink:#EDEFEB; --ink-soft:#A2ADA8; --ink-faint:#6E7B76;
+      --line:#293430; --line-strong:#39453F;
+      --accent:#54BB9E; --accent-ink:#8FD8C4; --accent-wash:#1A2B27;
+      --gold:#D3A25E; --gold-wash:#26221A;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 36px rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="light"]{ --ground:#F6F4F0; --surface:#FFFFFF; --surface-2:#FBFAF7; --ink:#1B2A27; --ink-soft:#586662; --ink-faint:#8A948F; --line:#E4E0D8; --line-strong:#D4CFC5; --accent:#1F6F5C; --accent-ink:#12503F; --accent-wash:#E7F0EC; --gold:#9C6B22; --gold-wash:#F4EDDF; --shadow:0 1px 2px rgba(27,42,39,.05),0 10px 34px rgba(27,42,39,.07); }
+  :root[data-theme="dark"]{ --ground:#121917; --surface:#1A2320; --surface-2:#16201D; --ink:#EDEFEB; --ink-soft:#A2ADA8; --ink-faint:#6E7B76; --line:#293430; --line-strong:#39453F; --accent:#54BB9E; --accent-ink:#8FD8C4; --accent-wash:#1A2B27; --gold:#D3A25E; --gold-wash:#26221A; --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 36px rgba(0,0,0,.4); }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;display:flex;flex-direction:column;min-height:100%}
+  @media (prefers-reduced-motion:no-preference){
+    .fade{animation:fade .45s cubic-bezier(.2,.7,.2,1) both}
+    @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  }
+  .topbar{display:flex;align-items:center;justify-content:space-between;
+    padding:18px clamp(18px,4vw,40px);border-bottom:1px solid var(--line)}
+  .brand{font-family:var(--serif);font-weight:600;font-size:20px;letter-spacing:.02em}
+  .brand .dot{color:var(--accent)}
+  .brand small{display:block;font-family:var(--sans);font-weight:400;font-size:11px;
+    letter-spacing:.04em;color:var(--ink-faint);margin-top:1px}
+  .phase{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--accent);border:1px solid var(--line-strong);border-radius:999px;padding:5px 11px}
+
+  main{flex:1;display:flex;align-items:flex-start;justify-content:center;
+    padding:clamp(24px,5vw,64px) clamp(18px,4vw,40px)}
+  .card{width:100%;max-width:600px}
+
+  /* intro */
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin:0 0 16px}
+  h1{font-family:var(--serif);font-weight:600;font-size:clamp(32px,6vw,50px);line-height:1.05;
+    letter-spacing:-.01em;margin:0 0 16px;text-wrap:balance}
+  .lede{font-size:clamp(16px,2.3vw,19px);color:var(--ink-soft);max-width:52ch;margin:0 0 28px;text-wrap:pretty}
+  .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .btn{font-family:var(--sans);font-size:15px;font-weight:600;border-radius:11px;
+    padding:13px 22px;border:1px solid transparent;cursor:pointer;transition:transform .1s,background .15s}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--accent);color:#fff}
+  :root[data-theme="dark"] .btn-primary,@media (prefers-color-scheme:dark){.btn-primary{color:#0c1512}}
+  .btn-primary:hover{filter:brightness(1.06)}
+  .btn-ghost{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+  .btn-ghost:hover{background:var(--surface-2)}
+  .note{font-size:13.5px;color:var(--ink-faint);margin-top:20px;display:flex;align-items:center;gap:8px}
+  .note svg{flex:none}
+
+  /* quiz */
+  .progress{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+  .track{flex:1;height:4px;border-radius:99px;background:var(--line);overflow:hidden}
+  .fill{height:100%;background:var(--accent);border-radius:99px;transition:width .4s cubic-bezier(.2,.7,.2,1)}
+  .step-k{font-family:var(--mono);font-size:12px;color:var(--ink-faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .q-help{font-size:14.5px;color:var(--ink-faint);margin:0 0 22px}
+  .options{display:grid;gap:12px}
+  .opt{display:flex;align-items:center;gap:16px;width:100%;text-align:left;cursor:pointer;
+    background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:18px 20px;
+    font-family:var(--sans);font-size:16px;color:var(--ink);transition:border-color .15s,background .15s,transform .1s}
+  .opt:hover{border-color:var(--accent);background:var(--accent-wash)}
+  .opt:active{transform:translateY(1px)}
+  .opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .opt .hint{margin-left:auto;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--ink-faint);border:1px solid var(--line);border-radius:99px;padding:3px 9px}
+  .opt .pip{width:20px;height:20px;border-radius:50%;border:2px solid var(--line-strong);flex:none}
+  .opt:hover .pip{border-color:var(--accent)}
+  .backline{margin-top:22px}
+  .link{background:none;border:none;color:var(--ink-soft);font-family:var(--sans);font-size:14px;
+    cursor:pointer;padding:6px 2px;display:inline-flex;align-items:center;gap:6px}
+  .link:hover{color:var(--accent)}
+
+  /* result */
+  .result-eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin:0 0 10px}
+  .hero-card{background:linear-gradient(180deg,var(--accent-wash),var(--surface) 70%);
+    border:1px solid var(--accent);border-radius:16px;padding:26px;box-shadow:var(--shadow);margin-bottom:16px}
+  .hero-card .step-tag{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink)}
+  .hero-card h2{font-family:var(--serif);font-weight:600;font-size:clamp(24px,4vw,32px);margin:6px 0 8px;letter-spacing:-.01em}
+  .hero-card p{margin:0;color:var(--ink-soft);font-size:15.5px}
+  .why{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);
+    border-radius:12px;padding:18px 20px;margin-bottom:22px;font-size:15.5px;color:var(--ink)}
+  .why b{color:var(--accent-ink)}
+  .routine{display:grid;gap:2px;background:var(--line);border:1px solid var(--line);border-radius:13px;overflow:hidden;margin-bottom:22px}
+  .rstep{background:var(--surface);padding:15px 18px;display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:baseline}
+  .rstep .role{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);padding-top:2px}
+  .rstep b{font-weight:600;font-size:15.5px}
+  .rstep span{color:var(--ink-soft);font-size:14px;display:block;margin-top:2px}
+
+  details.trace{background:var(--surface-2);border:1px dashed var(--line-strong);border-radius:12px;padding:0 18px;margin-bottom:26px}
+  details.trace summary{cursor:pointer;padding:16px 0;font-size:14.5px;font-weight:600;color:var(--ink);
+    list-style:none;display:flex;align-items:center;gap:10px}
+  details.trace summary::-webkit-details-marker{display:none}
+  details.trace summary .chev{color:var(--ink-faint);transition:transform .2s}
+  details.trace[open] summary .chev{transform:rotate(90deg)}
+  .trace-body{padding:0 0 18px;font-size:14px;color:var(--ink-soft);display:grid;gap:12px}
+  .kv{display:grid;grid-template-columns:120px 1fr;gap:10px}
+  .kv .k{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);padding-top:2px}
+  .kv .v{color:var(--ink)}
+  .pill{font-family:var(--mono);font-size:12px;background:var(--gold-wash);color:var(--gold);
+    border-radius:6px;padding:2px 8px;font-variant-numeric:tabular-nums}
+  .trace-note{font-size:13px;color:var(--ink-faint);border-top:1px solid var(--line);padding-top:12px;line-height:1.5}
+
+  footer{padding:16px clamp(18px,4vw,40px);border-top:1px solid var(--line);
+    color:var(--ink-faint);font-size:12.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  footer .mono{font-family:var(--mono)}
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">Meridian<span class="dot">.</span><small>skincare, by the doctor</small></div>
+    <span class="phase">Phase-1 demo</span>
+  </div>
+  <main><div class="card" id="view"></div></main>
+  <footer>
+    <span>A clickable demo &middot; nothing here is charged or sent &middot; no account needed.</span>
+    <span class="mono" id="foot-meta">quiz &middot; session-only</span>
+  </footer>
+
+<script src="data/recommendations.js"></script>
+<script src="resolve.js"></script>
+<script>
+(function(){
+  "use strict";
+  var D = window.DERMA;
+  var view = document.getElementById("view");
+  // session-only state — nothing is written to storage (HC5); a reload starts fresh.
+  var answers = {};
+  var step = 0;
+
+  function el(html){ var t=document.createElement("template"); t.innerHTML=html.trim(); return t.content.firstChild; }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+
+  function renderIntro(){
+    answers = {}; step = 0;
+    view.className = "card fade";
+    view.innerHTML =
+      '<p class="eyebrow">The skin quiz</p>'+
+      '<h1>Two questions. Your routine, chosen for you.</h1>'+
+      '<p class="lede">Tell us how your skin behaves and what you’d most like to change. '+
+      'You’ll get a routine from '+esc(D.brand.name)+'’s line — with the reason it was chosen, in plain words.</p>'+
+      '<div class="row">'+
+        '<button class="btn btn-primary" id="start">Start the quiz →</button>'+
+      '</div>'+
+      '<div class="note">'+
+        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l5 5 9-9"/></svg>'+
+        'No sign-in, no email — anyone can take it, and answers aren’t stored.</div>';
+    document.getElementById("start").onclick = function(){ step=0; renderQuestion(); };
+    setFoot("quiz · session-only");
+  }
+
+  function renderQuestion(){
+    var q = D.quiz[step];
+    var pct = Math.round((step/(D.quiz.length))*100);
+    view.className = "card fade";
+    var opts = q.options.map(function(o){
+      return '<button class="opt" data-v="'+esc(o.value)+'">'+
+               '<span class="pip"></span><span>'+esc(o.label)+'</span>'+
+               (o.hint?'<span class="hint">'+esc(o.hint)+'</span>':'')+
+             '</button>';
+    }).join("");
+    view.innerHTML =
+      '<div class="progress"><span class="step-k">Question '+(step+1)+' / '+D.quiz.length+'</span>'+
+        '<span class="track"><span class="fill" style="width:'+pct+'%"></span></span></div>'+
+      '<h1 style="font-size:clamp(24px,4.5vw,34px)">'+esc(q.prompt)+'</h1>'+
+      '<p class="q-help">'+esc(q.help)+'</p>'+
+      '<div class="options">'+opts+'</div>'+
+      (step>0?'<div class="backline"><button class="link" id="back">'+
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>Back</button></div>':'');
+    Array.prototype.forEach.call(view.querySelectorAll(".opt"), function(b){
+      b.onclick = function(){ answers[q.id] = b.getAttribute("data-v"); advance(); };
+    });
+    var back = document.getElementById("back");
+    if(back) back.onclick = function(){ step=Math.max(0,step-1); renderQuestion(); };
+    var first = view.querySelector(".opt"); if(first) first.focus();
+    setFoot("question "+(step+1)+" of "+D.quiz.length);
+  }
+
+  function advance(){
+    if(step < D.quiz.length-1){ step++; renderQuestion(); }
+    else { renderResult(); }
+  }
+
+  function productLine(s){
+    return '<div class="rstep"><span class="role">'+esc(s.step)+'</span>'+
+           '<span><b>'+esc(s.name)+'</b><span>'+esc(s.note)+'</span></span></div>';
+  }
+
+  function renderResult(){
+    // The pure resolver (resolve.js) is the single source of truth — same code the
+    // headless gate exercises. The UI only renders what it returns; no matching or
+    // ordering logic lives here. Deterministic: same answers -> same result.
+    var result = resolveRoutine(answers, D);
+    view.className = "card fade";
+    if(!result){ // fail-closed: no invented recommendation without a matching row
+      view.innerHTML = '<p class="result-eyebrow">Hmm</p><h1>We don’t have a rule for that yet.</h1>'+
+        '<p class="lede">That combination isn’t in the recommendation table. Rather than guess, we’ll leave it to the doctor — a real recommendation always traces to a rule.</p>'+
+        '<button class="btn btn-primary" id="retake">Retake the quiz</button>';
+      document.getElementById("retake").onclick = renderIntro; return;
+    }
+    var hero = D.products[result.hero];
+    // Steps arrive already ordered Cleanse -> Treat -> Hydrate -> Protect, SPF appended once.
+    var steps = result.steps.map(productLine);
+
+    var skinLabel = optLabel("skinType", answers.skinType);
+    var concernLabel = optLabel("concern", answers.concern);
+
+    view.innerHTML =
+      '<p class="result-eyebrow">Your routine</p>'+
+      '<div class="hero-card"><span class="step-tag">The one to start with</span>'+
+        '<h2>'+esc(hero.name)+'</h2><p>'+esc(hero.note)+'</p></div>'+
+      '<div class="why"><b>Why this:</b> '+esc(result.why)+'</div>'+
+      '<div class="routine">'+steps.join("")+'</div>'+
+      '<details class="trace"><summary>'+
+        '<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>'+
+        'How this was chosen</summary>'+
+        '<div class="trace-body">'+
+          '<div class="kv"><span class="k">Your answers</span><span class="v">Skin — <b>'+esc(skinLabel)+'</b> · Goal — <b>'+esc(concernLabel)+'</b></span></div>'+
+          '<div class="kv"><span class="k">Matched rule</span><span class="v"><span class="pill">'+esc(result.ruleId)+'</span></span></div>'+
+          '<div class="kv"><span class="k">Rule says</span><span class="v">'+esc(result.why)+'</span></div>'+
+          '<p class="trace-note">Every recommendation comes from one row in the recommendation table — shown above by its id. '+
+          'The doctor (or his team) can edit that row, or add a new one, and the suggestion changes with no developer and no re-launch. '+
+          'The same answers always reach the same row, so the same recommendation.</p>'+
+        '</div>'+
+      '</details>'+
+      '<div class="row">'+
+        '<button class="btn btn-primary" id="retake">Retake the quiz</button>'+
+        '<button class="btn btn-ghost" id="restart">Start over</button>'+
+      '</div>';
+    document.getElementById("retake").onclick = renderIntro;
+    document.getElementById("restart").onclick = renderIntro;
+    setFoot("matched " + result.ruleId + " · session-only");
+  }
+
+  function optLabel(qid, val){
+    var q = D.quiz.filter(function(x){return x.id===qid;})[0]; if(!q) return val;
+    var o = q.options.filter(function(x){return x.value===val;})[0];
+    return o ? (o.hint || o.label) : val;
+  }
+
+  function setFoot(s){ document.getElementById("foot-meta").textContent = s; }
+
+  if(!D || !D.quiz || typeof resolveRoutine !== "function"){ view.innerHTML = '<h1>Data failed to load.</h1><p class="lede">The recommendation table (data/recommendations.js) or resolver (resolve.js) did not load. Serve this folder over http:// and reload.</p>'; }
+  else { renderIntro(); }
+})();
+</script>
+</body>
+</html>
